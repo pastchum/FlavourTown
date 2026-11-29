@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
+# Sources that report an ingredient without saying how it was prepared describe it raw.
+DEFAULT_TECHNIQUE = "raw"
+
 
 @dataclass
 class CompoundRecord:
@@ -12,6 +15,7 @@ class CompoundRecord:
     name: str
     smiles: Optional[str] = None
     descriptors: list[str] = field(default_factory=list)
+    odor_threshold_ppb: Optional[float] = None  # odour detection threshold, in ppb
 
 
 @dataclass
@@ -19,16 +23,25 @@ class ContainsRecord:
     cid: int
     source: str
     concentration: Optional[float] = None
-    unit: Optional[str] = None
+    unit: Optional[str] = None  # see similarity.scoring.PPB_PER_UNIT for units scoring reads
+
+
+@dataclass
+class PreparationRecord:
+    """One way of preparing an ingredient, e.g. caramelised onion. Compounds attach here."""
+
+    technique: str  # e.g. "caramelised", normalised by normalize.normalize_technique
+    contains: list[ContainsRecord] = field(default_factory=list)
+    name: Optional[str] = None  # display name; defaults to "<Technique> <ingredient>"
 
 
 @dataclass
 class IngredientRecord:
-    id: str  # stable slug, e.g. "strawberry"
+    id: str  # stable slug, e.g. "onion"
     name: str
     category: Optional[str] = None
     aliases: list[str] = field(default_factory=list)
-    contains: list[ContainsRecord] = field(default_factory=list)
+    preparations: list[PreparationRecord] = field(default_factory=list)
 
 
 @dataclass

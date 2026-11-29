@@ -17,12 +17,32 @@ data/raw/          downloaded source snapshots (not committed)
 
 ## Graph model
 
+An ingredient is the parent of its preparations: Onion → Raw onion, Grilled onion, Sautéed onion,
+Caramelised onion, Pickled onion. Compounds attach to the preparation, because cooking changes them.
+Sources that don't name a technique load as the `raw` preparation.
+
 ```
-(:Ingredient)-[:CONTAINS {concentration, unit, source}]->(:Compound)
-(:Compound)-[:HAS_DESCRIPTOR]->(:Descriptor)
+(:Ingredient)-[:PREPARED_AS]->(:Preparation {id: "onion:caramelised", technique})
+(:Preparation)-[:USES_TECHNIQUE]->(:Technique)
+(:Preparation)-[:CONTAINS {concentration, unit, source}]->(:Compound)
+(:Compound)-[:HAS_DESCRIPTOR]->(:Descriptor)                       # taste / aroma words
 (:Ingredient)-[:IN_CATEGORY]->(:Category)
-(:Ingredient)-[:SIMILAR_TO {score, shared_count}]->(:Ingredient)   # derived
+(:Preparation)-[:SIMILAR_TO {score, shared_count}]->(:Preparation) # derived, never between siblings
 ```
+
+## Similarity
+
+Each preparation is a weighted set of compounds. A compound weighs `log(1 + OAV)` (odour activity
+value: concentration over odour threshold) when its concentration and the compound's
+`odor_threshold_ppb` are both known, and its IDF weight otherwise, so rare compounds count more
+than ubiquitous ones. Two preparations score by weighted Jaccard: the sum of each shared compound's
+smaller weight over the sum of each compound's larger weight, from 0 to 1. With no concentrations
+this is the IDF-weighted Jaccard over shared compounds.
+
+The similarity job keeps each preparation's top 25 matches as `SIMILAR_TO` edges. It rewrites the
+edges, and each compound's `idf`, in one transaction, so readers never see an empty rebuild.
+`GET /preparations/{a}/compare/{b}` scores any pair on demand with the same weights, and lists the
+shared compounds by their contribution.
 
 ## Run
 
@@ -45,4 +65,4 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin
 
 - Write the FlavorDB adapter (`backend/flavour_graph/ingest/sources/flavordb.py`).
 - Add a curated ingredient alias table for merging sources.
-- Add FooDB concentrations and move scoring towards odor activity values.
+- Add FooDB concentrations and odour thresholds; scoring already uses them once present.

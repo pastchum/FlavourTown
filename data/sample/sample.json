@@ -1,27 +1,345 @@
 {
   "_note": "Tiny illustrative dataset for exercising the pipeline. Not authoritative chemistry data.",
   "compounds": [
-    {"cid": 1183, "name": "vanillin", "descriptors": ["vanilla", "sweet", "creamy"]},
-    {"cid": 22311, "name": "limonene", "descriptors": ["citrus", "fresh"]},
-    {"cid": 6549, "name": "linalool", "descriptors": ["floral", "citrus", "woody"]},
-    {"cid": 19309, "name": "furaneol", "descriptors": ["caramel", "sweet", "fruity"]},
-    {"cid": 7762, "name": "ethyl butyrate", "descriptors": ["fruity", "pineapple"]},
-    {"cid": 3314, "name": "eugenol", "descriptors": ["clove", "spicy", "warm"]},
-    {"cid": 5281515, "name": "caryophyllene", "descriptors": ["woody", "spicy", "pepper"]},
-    {"cid": 650, "name": "diacetyl", "descriptors": ["buttery", "creamy"]},
-    {"cid": 264, "name": "butyric acid", "descriptors": ["cheesy", "rancid"]},
-    {"cid": 5281168, "name": "cis-3-hexenal", "descriptors": ["green", "grassy"]}
+    {
+      "cid": 1183,
+      "name": "vanillin",
+      "descriptors": [
+        "vanilla",
+        "sweet",
+        "creamy"
+      ]
+    },
+    {
+      "cid": 22311,
+      "name": "limonene",
+      "descriptors": [
+        "citrus",
+        "fresh"
+      ]
+    },
+    {
+      "cid": 6549,
+      "name": "linalool",
+      "descriptors": [
+        "floral",
+        "citrus",
+        "woody"
+      ]
+    },
+    {
+      "cid": 19309,
+      "name": "furaneol",
+      "descriptors": [
+        "caramel",
+        "sweet",
+        "fruity"
+      ]
+    },
+    {
+      "cid": 7762,
+      "name": "ethyl butyrate",
+      "descriptors": [
+        "fruity",
+        "pineapple"
+      ]
+    },
+    {
+      "cid": 3314,
+      "name": "eugenol",
+      "descriptors": [
+        "clove",
+        "spicy",
+        "warm"
+      ]
+    },
+    {
+      "cid": 5281515,
+      "name": "caryophyllene",
+      "descriptors": [
+        "woody",
+        "spicy",
+        "pepper"
+      ]
+    },
+    {
+      "cid": 650,
+      "name": "diacetyl",
+      "descriptors": [
+        "buttery",
+        "creamy"
+      ]
+    },
+    {
+      "cid": 264,
+      "name": "butyric acid",
+      "descriptors": [
+        "cheesy",
+        "rancid"
+      ]
+    },
+    {
+      "cid": 5281168,
+      "name": "cis-3-hexenal",
+      "descriptors": [
+        "green",
+        "grassy"
+      ]
+    },
+    {
+      "cid": 12377,
+      "name": "dipropyl disulfide",
+      "descriptors": [
+        "sulfurous",
+        "onion",
+        "pungent"
+      ]
+    },
+    {
+      "cid": 19310,
+      "name": "dimethyl trisulfide",
+      "descriptors": [
+        "sulfurous",
+        "cooked onion",
+        "savoury"
+      ]
+    },
+    {
+      "cid": 18635,
+      "name": "methional",
+      "descriptors": [
+        "cooked potato",
+        "savoury",
+        "brothy"
+      ]
+    },
+    {
+      "cid": 31252,
+      "name": "2,5-dimethylpyrazine",
+      "descriptors": [
+        "roasted",
+        "nutty",
+        "cocoa"
+      ]
+    },
+    {
+      "cid": 460,
+      "name": "guaiacol",
+      "descriptors": [
+        "smoky",
+        "phenolic",
+        "charred"
+      ]
+    },
+    {
+      "cid": 8369,
+      "name": "maltol",
+      "descriptors": [
+        "caramel",
+        "sweet",
+        "cotton candy"
+      ]
+    },
+    {
+      "cid": 7284,
+      "name": "2-methylbutanal",
+      "descriptors": [
+        "malty",
+        "chocolate",
+        "nutty"
+      ]
+    },
+    {
+      "cid": 176,
+      "name": "acetic acid",
+      "descriptors": [
+        "sour",
+        "vinegar",
+        "pungent"
+      ]
+    },
+    {
+      "cid": 16590,
+      "name": "diallyl disulfide",
+      "descriptors": [
+        "garlic",
+        "sulfurous",
+        "pungent"
+      ]
+    }
   ],
   "ingredients": [
-    {"id": "strawberry", "name": "Strawberry", "category": "fruit", "compounds": [19309, 7762, 6549, 5281168, 264]},
-    {"id": "pineapple", "name": "Pineapple", "category": "fruit", "compounds": [19309, 7762, 22311]},
-    {"id": "tomato", "name": "Tomato", "category": "vegetable", "compounds": [19309, 5281168, 6549]},
-    {"id": "basil", "name": "Basil", "category": "herb", "compounds": [6549, 3314, 5281515, 22311]},
-    {"id": "clove", "name": "Clove", "category": "spice", "compounds": [3314, 5281515, 1183]},
-    {"id": "black-pepper", "name": "Black pepper", "category": "spice", "aliases": ["pepper"], "compounds": [5281515, 22311, 6549]},
-    {"id": "lemon", "name": "Lemon", "category": "fruit", "compounds": [22311, 6549]},
-    {"id": "vanilla", "name": "Vanilla", "category": "spice", "compounds": [1183, 3314]},
-    {"id": "butter", "name": "Butter", "category": "dairy", "compounds": [650, 264]},
-    {"id": "parmesan", "name": "Parmesan", "category": "dairy", "compounds": [264, 650, 19309]}
+    {
+      "id": "strawberry",
+      "name": "Strawberry",
+      "category": "fruit",
+      "compounds": [
+        19309,
+        7762,
+        6549,
+        5281168,
+        264
+      ]
+    },
+    {
+      "id": "pineapple",
+      "name": "Pineapple",
+      "category": "fruit",
+      "compounds": [
+        19309,
+        7762,
+        22311
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "category": "vegetable",
+      "compounds": [
+        19309,
+        5281168,
+        6549
+      ]
+    },
+    {
+      "id": "basil",
+      "name": "Basil",
+      "category": "herb",
+      "compounds": [
+        6549,
+        3314,
+        5281515,
+        22311
+      ]
+    },
+    {
+      "id": "clove",
+      "name": "Clove",
+      "category": "spice",
+      "compounds": [
+        3314,
+        5281515,
+        1183
+      ]
+    },
+    {
+      "id": "black-pepper",
+      "name": "Black pepper",
+      "category": "spice",
+      "aliases": [
+        "pepper"
+      ],
+      "compounds": [
+        5281515,
+        22311,
+        6549
+      ]
+    },
+    {
+      "id": "lemon",
+      "name": "Lemon",
+      "category": "fruit",
+      "compounds": [
+        22311,
+        6549
+      ]
+    },
+    {
+      "id": "vanilla",
+      "name": "Vanilla",
+      "category": "spice",
+      "compounds": [
+        1183,
+        3314
+      ]
+    },
+    {
+      "id": "butter",
+      "name": "Butter",
+      "category": "dairy",
+      "compounds": [
+        650,
+        264
+      ]
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan",
+      "category": "dairy",
+      "compounds": [
+        264,
+        650,
+        19309
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "Onion",
+      "category": "vegetable",
+      "preparations": [
+        {
+          "technique": "raw",
+          "compounds": [
+            12377,
+            5281168
+          ]
+        },
+        {
+          "technique": "sauteed",
+          "name": "Sautéed onion",
+          "compounds": [
+            12377,
+            19310,
+            18635
+          ]
+        },
+        {
+          "technique": "grilled",
+          "compounds": [
+            19310,
+            31252,
+            460
+          ]
+        },
+        {
+          "technique": "caramelised",
+          "compounds": [
+            19309,
+            8369,
+            19310,
+            7284
+          ]
+        },
+        {
+          "technique": "pickled",
+          "compounds": [
+            176,
+            12377
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garlic",
+      "name": "Garlic",
+      "category": "vegetable",
+      "preparations": [
+        {
+          "technique": "raw",
+          "compounds": [
+            16590,
+            12377
+          ]
+        },
+        {
+          "technique": "roasted",
+          "compounds": [
+            16590,
+            31252,
+            8369
+          ]
+        }
+      ]
+    }
   ]
 }

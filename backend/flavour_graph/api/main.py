@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from .. import db
+from ..similarity.compare import compare_preparations
 from . import queries
 
 
@@ -46,24 +47,43 @@ def ingredient(ingredient_id: str) -> dict:
     return rows[0]
 
 
-@app.get("/ingredients/{ingredient_id}/similar")
-def similar(ingredient_id: str, limit: int = Query(25, le=100)) -> list[dict]:
-    return db.read(queries.SIMILAR, id=ingredient_id, limit=limit)
+@app.get("/preparations/{preparation_id}")
+def preparation(preparation_id: str) -> dict:
+    """One preparation, e.g. onion:caramelised, with its compounds and their descriptors."""
+    rows = db.read(queries.PREPARATION, id=preparation_id)
+    if not rows:
+        raise HTTPException(404, "Preparation not found")
+    return rows[0]
 
 
-@app.get("/ingredients/{a}/shared/{b}")
+@app.get("/preparations/{preparation_id}/similar")
+def similar(preparation_id: str, limit: int = Query(25, le=100)) -> list[dict]:
+    return db.read(queries.SIMILAR, id=preparation_id, limit=limit)
+
+
+@app.get("/preparations/{a}/shared/{b}")
 def shared(a: str, b: str) -> list[dict]:
-    """The compounds two ingredients share: the 'why' behind a match."""
+    """The compounds two preparations share: the 'why' behind a match."""
     return db.read(queries.SHARED, a=a, b=b)
+
+
+@app.get("/preparations/{a}/compare/{b}")
+def compare(a: str, b: str) -> dict:
+    """Score any two preparations, even outside each other's top matches."""
+    rows = {r["id"]: r for r in db.read(queries.COMPARE, ids=[a, b])}
+    missing = [pid for pid in (a, b) if pid not in rows]
+    if missing:
+        raise HTTPException(404, f"Preparation not found: {', '.join(missing)}")
+    return compare_preparations(rows[a], rows[b])
 
 
 @app.get("/graph/neighborhood")
 def neighborhood(id: str, limit: int = Query(25, le=100)) -> dict:
-    """Nodes and edges around one ingredient, shaped for the graph view."""
-    rows = db.read(queries.SIMILAR, id=id, limit=limit)
-    centre = db.read(queries.INGREDIENT, id=id)
+    """Nodes and edges around one preparation, shaped for the graph view."""
+    centre = db.read(queries.PREPARATION, id=id)
     if not centre:
-        raise HTTPException(404, "Ingredient not found")
+        raise HTTPException(404, "Preparation not found")
+    rows = db.read(queries.SIMILAR, id=id, limit=limit)
     nodes = [{"id": id, "name": centre[0]["name"], "category": centre[0]["category"]}]
     nodes += [{"id": r["id"], "name": r["name"], "category": r["category"]} for r in rows]
     edges = [

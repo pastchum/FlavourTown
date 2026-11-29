@@ -25,7 +25,7 @@ export default function Home() {
     const timer = setTimeout(() => {
       api
         .search(query)
-        .then((rows) => setResults(rows.filter((r) => r.type === "Ingredient")))
+        .then((rows) => setResults(rows.filter((r) => r.type === "Preparation")))
         .catch((e) => setError(String(e)));
     }, 200);
     return () => clearTimeout(timer);
@@ -61,7 +61,7 @@ export default function Home() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search an ingredient"
+            placeholder="Search e.g. caramelised onion"
             className="w-full rounded border border-zinc-300 bg-transparent px-3 py-1.5 text-sm dark:border-zinc-700"
           />
           {query.trim() && results.length > 0 && (
@@ -88,7 +88,7 @@ export default function Home() {
             <GraphView graph={graph} centreId={centreId} onSelect={select} />
           ) : (
             <p className="p-6 text-sm text-zinc-500">
-              Search for an ingredient to see what it tastes similar to.
+              Search for a prepared ingredient, like grilled onion, to see what it tastes similar to.
             </p>
           )}
         </main>
