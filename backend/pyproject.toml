@@ -17,6 +17,7 @@ dev = ["pytest>=8", "ruff>=0.5"]
 [project.scripts]
 flavour-ingest = "flavour_graph.ingest.run:main"
 flavour-similarity = "flavour_graph.similarity.job:main"
+flavour-fetch-flavordb = "flavour_graph.ingest.sources.flavordb:main"
 
 [build-system]
 requires = ["setuptools>=68"]

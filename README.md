@@ -55,6 +55,17 @@ cd frontend && npm run dev                                        # explorer on 
 
 Neo4j browser: http://localhost:7474. API docs: http://localhost:8000/docs.
 
+To load FlavorDB (about 940 ingredients and 1,800 compounds) as well as the sample:
+
+```sh
+docker compose exec backend python -m flavour_graph.ingest.run sample flavordb
+```
+
+The FlavorDB site is offline, so the adapter downloads a scraped CSV snapshot pinned to one GitHub
+commit and checked against known hashes, into `data/raw/flavordb/`, the first time it runs.
+FlavorDB has no concentrations or techniques, so each of its ingredients loads as a raw
+preparation.
+
 ## Tests
 
 ```sh
@@ -63,6 +74,5 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin
 
 ## Next steps
 
-- Write the FlavorDB adapter (`backend/flavour_graph/ingest/sources/flavordb.py`).
 - Add a curated ingredient alias table for merging sources.
 - Add FooDB concentrations and odour thresholds; scoring already uses them once present.
