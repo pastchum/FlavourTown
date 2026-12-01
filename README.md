@@ -79,6 +79,20 @@ python -m flavour_graph.ingest.studies extract --limit 10  # odorant tables -> r
 python -m flavour_graph.ingest.studies match               # PubChem CIDs -> data/studies/rows.csv
 ```
 
+To extract with a local model instead, serve one with [Ollama](https://ollama.com):
+
+```sh
+ollama pull qwen3:8b
+python -m flavour_graph.ingest.studies extract --backend ollama --limit 2   # or --model <name>
+```
+
+The local model is held to the same row schema through Ollama's structured outputs. A local
+model writes around 15 tokens a second, so tables go in parts of 8 body rows, each answer capped
+at 12k tokens; set `OLLAMA_ROWS_PER_PART`, `OLLAMA_MAX_TOKENS`, `OLLAMA_NUM_CTX`, `OLLAMA_MODEL` or
+`OLLAMA_URL` to change that. Each row records the model that extracted it in the `model` column.
+A pilot with `qwen3:8b` on 15 papers took about 3.7 hours on an M1 Pro; it reads clean odorant
+tables well but is weak at skipping non-odorant tables and non-food samples, so review its rows.
+
 Review `data/studies/rows.csv` before loading: check rows against `source_cell`, set `status` to
 `reject` for wrong ones, and fill in `cid` for `unmatched` ones. Re-running `match` only adds new
 rows, so review edits are kept. Every paper that any row is derived from is credited in `data/studies/credits.csv` (authors,

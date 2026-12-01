@@ -2,6 +2,7 @@ import csv
 import json
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from flavour_graph.config import settings
@@ -11,8 +12,13 @@ from flavour_graph.ingest.studies import extract as extract_step
 from flavour_graph.ingest.studies import find as find_step
 from flavour_graph.ingest.studies import match as match_step
 from flavour_graph.ingest.studies.credits import credit, read_credits
-from flavour_graph.ingest.studies.extract import OdorantRow, TableRows
-from flavour_graph.ingest.studies.tables import is_odorant_table, tables
+from flavour_graph.ingest.studies.extract import (
+    ClaudeExtractor,
+    OdorantRow,
+    OllamaExtractor,
+    TableRows,
+)
+from flavour_graph.ingest.studies.tables import Table, is_odorant_table, split, tables
 
 JATS = """<article><body>
 <table-wrap><label>Table 1</label>
@@ -46,6 +52,31 @@ def test_tables_keeps_cells_and_flags_odorant_tables():
     assert "<td>12.5 ± 1.1</td>" in odorants.xml
     assert is_odorant_table(odorants)
     assert not is_odorant_table(panel)
+
+
+def test_split_repeats_the_header_in_each_part():
+    body = "".join(f"<tr><td>c{n}</td><td>{n}</td></tr>" for n in range(1, 21))
+    table = Table(
+        "Table 2",
+        "Odorants",
+        "",
+        f"<table><thead><tr><th>Odorant</th></tr></thead><tbody>{body}</tbody></table>",
+    )
+
+    parts = split(table, 8)
+
+    assert [p.part for p in parts] == ["rows 1-8 of 20", "rows 9-16 of 20", "rows 17-20 of 20"]
+    assert all("<th>Odorant</th>" in p.xml for p in parts)
+    assert "<td>c9</td>" in parts[1].xml and "<td>c8</td>" not in parts[1].xml
+    assert split(table, 20) == [table]
+
+
+def test_split_takes_the_first_row_as_header_without_a_thead():
+    rows = "".join(f"<tr><td>r{n}</td></tr>" for n in range(4))
+    parts = split(Table("Table 1", "", "", f"<table>{rows}</table>"), 2)
+
+    assert [p.part for p in parts] == ["rows 1-2 of 3", "rows 3-3 of 3"]
+    assert all("<td>r0</td>" in p.xml for p in parts)
 
 
 PAPER = {"pmcid": "PMC1", "doi": "10.1/x", "food": "onion", "authors": "Doe J, Roe R",
@@ -156,16 +187,19 @@ def test_extract_sends_only_odorant_tables_and_writes_rows_once(data_dir):
     rows = TableRows(rows=[odorant_row()])
     client = FakeClient([SimpleNamespace(stop_reason="end_turn", parsed_output=rows)])
 
-    extract_step.extract(client=client)
-    extract_step.extract(client=client)  # rows file exists, so nothing is re-sent
+    extract_step.extract(extractor=ClaudeExtractor(client=client))
+    extract_step.extract(
+        extractor=ClaudeExtractor(client=client)
+    )  # rows file exists, so nothing is re-sent
 
     assert len(client.requests) == 1  # Table 2 isn't an odorant table
     assert "Table 1" in client.requests[0]["messages"][0]["content"]
     [line] = (studies.rows_dir() / "PMC1.jsonl").read_text(encoding="utf-8").splitlines()
     record = json.loads(line)
-    assert (record["doi"], record["table"], record["compound"]) == (
+    assert (record["doi"], record["table"], record["model"], record["compound"]) == (
         "10.1/x",
         "Table 1",
+        "claude-opus-5-5",
         "dipropyl disulfide",
     )
     [entry] = read_credits()
@@ -187,7 +221,7 @@ def test_extract_credits_papers_extracted_on_an_earlier_run(data_dir):
     (studies.rows_dir() / "PMC1.jsonl").write_text('{"compound": "x"}\n', encoding="utf-8")
     client = FakeClient([])  # nothing to extract, so no request may be made
 
-    extract_step.extract(client=client)
+    extract_step.extract(extractor=ClaudeExtractor(client=client))
 
     assert [c["pmcid"] for c in read_credits()] == ["PMC1"]
     assert client.requests == []
@@ -197,10 +231,59 @@ def test_extract_skips_a_table_the_model_did_not_finish(data_dir):
     write_paper()
     client = FakeClient([SimpleNamespace(stop_reason="max_tokens", parsed_output=None)])
 
-    extract_step.extract(client=client)
+    extract_step.extract(extractor=ClaudeExtractor(client=client))
 
     assert (studies.rows_dir() / "PMC1.jsonl").read_text(encoding="utf-8") == ""
     assert read_credits() == []  # nothing derived, so nothing to credit
+
+
+def fake_ollama(monkeypatch, body):
+    """Answers Ollama chat requests with `body`, and records what was sent."""
+    sent = []
+
+    def post(url, json, **_):
+        sent.append((url, json))
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(extract_step.httpx, "post", post)
+    return sent
+
+
+def test_ollama_extractor_holds_the_model_to_the_row_schema(data_dir, monkeypatch):
+    write_paper()
+    rows = TableRows(rows=[odorant_row()])
+    content = rows.model_dump_json()
+    sent = fake_ollama(monkeypatch, {"done_reason": "stop", "message": {"content": content}})
+
+    extract_step.extract(extractor=OllamaExtractor(model="qwen3:8b", url="http://ollama:11434"))
+
+    [(url, request)] = sent
+    assert url == "http://ollama:11434/api/chat"
+    assert request["model"] == "qwen3:8b"
+    assert request["format"] == TableRows.model_json_schema()
+    assert request["options"]["num_ctx"] == settings.ollama_num_ctx
+    assert request["options"]["num_predict"] == settings.ollama_max_tokens
+    [line] = (studies.rows_dir() / "PMC1.jsonl").read_text(encoding="utf-8").splitlines()
+    assert json.loads(line)["model"] == "qwen3:8b"
+    assert [c["pmcid"] for c in read_credits()] == ["PMC1"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"done_reason": "length", "message": {"content": '{"rows": ['}},
+        {"done_reason": "stop", "message": {"content": '{"rows": [{"food": "onion"}]}'}},
+    ],
+    ids=["ran out of context", "invalid rows"],
+)
+def test_ollama_extractor_skips_unusable_output(data_dir, monkeypatch, body):
+    write_paper()
+    fake_ollama(monkeypatch, body)
+
+    extract_step.extract(extractor=OllamaExtractor(model="qwen3:8b"))
+
+    assert (studies.rows_dir() / "PMC1.jsonl").read_text(encoding="utf-8") == ""
+    assert read_credits() == []
 
 
 def test_find_keeps_the_citation_from_a_core_search_result():

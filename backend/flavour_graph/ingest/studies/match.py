@@ -23,6 +23,7 @@ FIELDS = [
     "doi",
     "pmcid",
     "table",
+    "model",
     "food",
     "preparation",
     "sample",

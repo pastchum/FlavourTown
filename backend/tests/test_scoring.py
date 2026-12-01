@@ -72,6 +72,11 @@ def test_odor_activity_converts_units_and_rejects_unknowns():
     assert odor_activity(2, "mg/100g", 20_000) == 1
     assert odor_activity(5, "µg/kg", 1) == odor_activity(5, "ug/kg", 1) == 5
     assert odor_activity(1, "furlongs", 10) is None
+    assert odor_activity(2, "μg/mL", 1_000) == 2  # Greek mu; 2 µg/mL is 2000 ppb in water
+    assert odor_activity(1, "mg/g", 1_000) == 1_000  # 1 mg/g is 1,000,000 ppb
+    assert odor_activity(3, "µg g−1", 1_000) == odor_activity(3, "mg kg-1", 1_000) == 3
+    assert odor_activity(5, "%", 10) is None  # relative peak area, not a mass fraction
+    assert odor_activity(46, "FD factor", 10) is None
     assert odor_activity(None, "ppb", 10) is None
     assert odor_activity(1, "ppb", None) is None
     assert odor_activity(1, "ppb", 0) is None
