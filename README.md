@@ -66,6 +66,32 @@ commit and checked against known hashes, into `data/raw/flavordb/`, the first ti
 FlavorDB has no concentrations or techniques, so each of its ingredients loads as a raw
 preparation.
 
+## Sensomics studies
+
+Studies of key food odorants report concentrations and odour thresholds, which FlavorDB lacks.
+A four-step pipeline turns open-access papers into rows; each step caches its output.
+
+```sh
+cd backend
+python -m flavour_graph.ingest.studies find onion garlic   # Europe PMC search -> data/raw/studies/papers.csv
+python -m flavour_graph.ingest.studies fetch               # full text (JATS XML)
+python -m flavour_graph.ingest.studies extract --limit 10  # odorant tables -> rows, with Claude (needs ANTHROPIC_API_KEY)
+python -m flavour_graph.ingest.studies match               # PubChem CIDs -> data/studies/rows.csv
+```
+
+Review `data/studies/rows.csv` before loading: check rows against `source_cell`, set `status` to
+`reject` for wrong ones, and fill in `cid` for `unmatched` ones. Re-running `match` only adds new
+rows, so review edits are kept. Every paper that any row is derived from is credited in `data/studies/credits.csv` (authors,
+title, journal, year, licence, link). `extract` adds a paper as soon as it yields a row, and the
+`studies` source refuses to load rows from an uncredited paper. Check the licence column before
+commercial use: some open-access papers are CC BY-NC or CC BY-NC-ND.
+
+Then load it with the other sources:
+
+```sh
+docker compose exec backend python -m flavour_graph.ingest.run sample flavordb studies
+```
+
 ## Tests
 
 ```sh

@@ -8,9 +8,9 @@ from .. import db, schema
 from ..similarity import job as similarity_job
 from . import load as loader
 from . import normalize
-from .sources import flavordb, sample
+from .sources import flavordb, sample, studies
 
-SOURCES = {"sample": sample, "flavordb": flavordb}
+SOURCES = {"sample": sample, "flavordb": flavordb, "studies": studies}
 
 
 def main() -> None:

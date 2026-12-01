@@ -19,12 +19,19 @@ from dataclasses import dataclass
 from typing import Optional
 
 # Parts per billion per unit, for mass fractions. 1 mg/kg = 1 ppm = 1000 ppb.
+# Per-litre units assume a water-like density, which holds for drinks and thresholds in water.
 PPB_PER_UNIT = {
     "ppb": 1.0,
     "ug/kg": 1.0,
     "µg/kg": 1.0,
+    "ng/g": 1.0,
+    "ug/l": 1.0,
+    "µg/l": 1.0,
     "ppm": 1_000.0,
     "mg/kg": 1_000.0,
+    "ug/g": 1_000.0,
+    "µg/g": 1_000.0,
+    "mg/l": 1_000.0,
     "mg/100g": 10_000.0,
     "mg/100 g": 10_000.0,
     "%": 10_000_000.0,
