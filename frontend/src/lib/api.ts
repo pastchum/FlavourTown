@@ -1,7 +1,7 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type SearchResult = {
-  type: "Ingredient" | "Compound";
+  type: "Ingredient" | "Preparation" | "Compound";
   id: string;
   name: string;
   score: number;
@@ -36,6 +36,6 @@ export const api = {
     get<Neighborhood>(`/graph/neighborhood?id=${encodeURIComponent(id)}`),
   shared: (a: string, b: string) =>
     get<SharedCompound[]>(
-      `/ingredients/${encodeURIComponent(a)}/shared/${encodeURIComponent(b)}`,
+      `/preparations/${encodeURIComponent(a)}/shared/${encodeURIComponent(b)}`,
     ),
 };
