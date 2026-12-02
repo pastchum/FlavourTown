@@ -106,6 +106,31 @@ Then load it with the other sources:
 docker compose exec backend python -m flavour_graph.ingest.run sample flavordb studies
 ```
 
+## Food names and aliases
+
+Sources name the same food differently, so every ingredient resolves through `data/aliases.csv`
+before sources merge. A row maps a name to an ingredient, and can also set a display name, the
+preparation the name implies, and a source it applies to:
+
+```csv
+alias,ingredient_id,name,technique,source,note
+allium sativum,garlic,,,,scientific name
+black garlic,garlic,,aged,,garlic aged under heat and humidity
+bread,black-garlic-bread,Black garlic bread,,doi:10.1038/s41598-026-47739-5,this study's bread is made with black garlic
+```
+
+A row scoped to one source, such as a study's DOI, corrects that source without touching the
+others; FlavorDB's plain bread stays plain. Each ingest lists the ingredients that only studies
+name, which are either new foods or missing aliases.
+
+Loading only ever adds, so after changing aliases or dropping data, rebuild the graph:
+
+```sh
+docker compose exec backend python -m flavour_graph.ingest.run --rebuild sample flavordb studies
+```
+
+`--rebuild` reads and merges every source first, and only then clears the graph and loads it.
+
 ## Tests
 
 ```sh
@@ -114,5 +139,5 @@ cd backend && python3 -m venv .venv && .venv/bin/pip install -U pip && .venv/bin
 
 ## Next steps
 
-- Add a curated ingredient alias table for merging sources.
+- Suggest alias candidates (FlavorDB synonyms, scientific names, fuzzy matches) for review.
 - Add FooDB concentrations and odour thresholds; scoring already uses them once present.

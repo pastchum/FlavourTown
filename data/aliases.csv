@@ -1,0 +1,7 @@
+alias,ingredient_id,name,technique,source,note
+allium sativum,garlic,,,,scientific name
+allium cepa,onion,,,,scientific name
+black garlic,garlic,,aged,,garlic aged under heat and humidity: a preparation of garlic
+mycetinis scorodonius,garlic-scented-mushroom,Garlic-scented mushroom,,,its own species
+mushroom,garlic-scented-mushroom,Garlic-scented mushroom,,doi:10.1016/j.fochx.2026.104033,"this study's mushroom is Mycetinis scorodonius, not FlavorDB's button mushroom (Agaricus bisporus)"
+bread,black-garlic-bread,Black garlic bread,,doi:10.1038/s41598-026-47739-5,"this study's bread is made with black garlic, so it isn't plain bread"

@@ -119,7 +119,7 @@ def test_load_aggregates_samples_and_skips_rejected_and_unmatched_rows(data_dir)
     dataset = studies_source.load()
 
     [onion] = dataset.ingredients
-    assert (onion.id, onion.name) == ("onion", "Onion")
+    assert (onion.id, onion.name, onion.sources) == ("onion", "Onion", ["doi:10.1/x"])
     preps = {p.technique: p for p in onion.preparations}
     assert set(preps) == {"fried", "sauteed"}  # raw rows were unmatched or rejected
     [fried] = preps["fried"].contains

@@ -72,6 +72,11 @@ def preparation_rows(dataset: Dataset) -> list[dict]:
     ]
 
 
+def clear() -> None:
+    """Delete every node and edge. Readers see an empty graph until the next load finishes."""
+    db.write("MATCH (n) DETACH DELETE n")
+
+
 def load(dataset: Dataset) -> None:
     db.write(DROP_INGREDIENT_LEVEL_EDGES)
     db.write(UPSERT_COMPOUNDS, rows=[asdict(c) for c in dataset.compounds])

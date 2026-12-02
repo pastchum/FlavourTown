@@ -48,6 +48,7 @@ def load() -> Dataset:
             category=i.get("category"),
             aliases=i.get("aliases", []),
             preparations=_preparations(i),
+            sources=[SOURCE],
         )
         for i in raw["ingredients"]
     ]

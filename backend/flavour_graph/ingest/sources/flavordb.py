@@ -96,6 +96,7 @@ def _ingredient(row: dict[str, str]) -> IngredientRecord:
         name=name[:1].upper() + name[1:],
         category=row["category"].strip() or None,
         aliases=sorted(synonyms - {"", name.lower()}),
+        sources=[SOURCE],
         preparations=[
             PreparationRecord(
                 technique=DEFAULT_TECHNIQUE,
