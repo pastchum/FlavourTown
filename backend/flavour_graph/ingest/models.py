@@ -42,6 +42,9 @@ class IngredientRecord:
     category: Optional[str] = None
     aliases: list[str] = field(default_factory=list)
     preparations: list[PreparationRecord] = field(default_factory=list)
+    # Where the record came from, e.g. "flavordb" or a study's "doi:..."; aliases can be scoped
+    # to one source. A source emits one tag; merged records collect every contributor's.
+    sources: list[str] = field(default_factory=list)
 
 
 @dataclass

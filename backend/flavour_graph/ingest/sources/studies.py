@@ -23,7 +23,7 @@ from ..models import (
     IngredientRecord,
     PreparationRecord,
 )
-from ..normalize import normalize_technique, slugify
+from ..normalize import Aliases, normalize_technique, slugify
 from ..studies import reviewed_csv
 from ..studies.credits import credited
 
@@ -34,6 +34,20 @@ def _float(cell: str) -> Optional[float]:
 
 def _source(row: dict[str, str]) -> str:
     return f"doi:{row['doi']}" if row["doi"] else f"pmcid:{row['pmcid']}"
+
+
+def is_study_source(source: str) -> bool:
+    return source.startswith(("doi:", "pmcid:"))
+
+
+def named_only_by_studies(dataset: Dataset, aliases: Aliases) -> list[IngredientRecord]:
+    """Ingredients no curated source or alias vouches for: likely new foods, or missed aliases."""
+    targets = {a.ingredient_id for a in aliases.values()}
+    return [
+        i
+        for i in dataset.ingredients
+        if i.id not in targets and all(is_study_source(s) for s in i.sources or [""])
+    ]
 
 
 def load() -> Dataset:
@@ -70,9 +84,12 @@ def load() -> Dataset:
             if threshold:
                 thresholds[cid].append(threshold)
 
-    preparations: dict[str, dict[str, PreparationRecord]] = defaultdict(dict)
+    # One record per food per study, so an alias scoped to a study corrects only that study.
+    preparations: dict[tuple[str, str], dict[str, PreparationRecord]] = defaultdict(dict)
     for (food_id, technique, cid, source), values in concentrations.items():
-        prep = preparations[food_id].setdefault(technique, PreparationRecord(technique=technique))
+        prep = preparations[(food_id, source)].setdefault(
+            technique, PreparationRecord(technique=technique)
+        )
         prep.contains.append(
             ContainsRecord(
                 cid=cid,
@@ -84,9 +101,12 @@ def load() -> Dataset:
     return Dataset(
         ingredients=[
             IngredientRecord(
-                id=food_id, name=food_names[food_id], preparations=list(preps.values())
+                id=food_id,
+                name=food_names[food_id],
+                preparations=list(preps.values()),
+                sources=[source],
             )
-            for food_id, preps in preparations.items()
+            for (food_id, source), preps in preparations.items()
         ],
         compounds=[
             CompoundRecord(
